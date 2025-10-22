@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For Bunny — A Tiny Shrine</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#ff9aa2;
+    --bg2:#ffd3b6;
+    --card:#fff;
+    --muted:#6b6b6b;
+    --accent:#ff6b81;
+  }
+  html,body{height:100%;margin:0;font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{
+    background: radial-gradient(1200px 400px at 10% 10%, rgba(255,255,255,0.12), transparent),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    -webkit-font-smoothing:antialiased;
+    color:#222;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+
+  .wrap{width:100%;max-width:960px;background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.98));border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.12);overflow:hidden;}
+
+  /* header */
+  header{display:flex;gap:18px;padding:28px;align-items:center;}
+  .avatar{width:96px;height:96px;border-radius:18px;overflow:hidden;flex:0 0 96px;box-shadow:0 6px 24px rgba(255,107,129,0.14);border:4px solid rgba(255,255,255,0.6);}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .headcontent h1{margin:0;font-size:22px;letter-spacing:0.2px;}
+  .headcontent p{margin:6px 0 0;color:var(--muted);font-size:14px;}
+  .logoheart{margin-left:auto;font-family:'Sacramento';font-size:28px;color:var(--accent);opacity:0.95}
+
+  /* hero quote */
+  .hero{padding:12px 28px;background:linear-gradient(90deg, rgba(255,107,129,0.06), rgba(255,182,193,0.05));border-top:1px solid rgba(0,0,0,0.03)}
+  .hero .quote{font-size:16px;color:#333;max-width:820px;margin:0 auto;text-align:center}
+
+  /* two-col layout */
+  .cols{display:flex;gap:20px;padding:22px;}
+  .left{flex:1;min-width:260px;padding:10px;}
+  .right{width:360px;flex:0 0 360px;padding:10px;}
+
+  /* Conversation wall */
+  .conv{background:linear-gradient(180deg,#fff, #fff);padding:14px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,0.03);}
+  .bubble{max-width:78%;padding:10px 14px;border-radius:18px;margin:10px 0;position:relative;line-height:1.25;}
+  .bubble.you{background:linear-gradient(90deg,#ffeef0,#ffd9e0);margin-left:auto;border-bottom-right-radius:6px;}
+  .bubble.her{background:linear-gradient(90deg,#fef6ff,#fff0f8);border-bottom-left-radius:6px;}
+  .time{display:block;font-size:11px;color:var(--muted);margin-top:6px;}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+  .gallery img{width:100%;height:110px;object-fit:cover;border-radius:10px;display:block}
+
+  /* widget right */
+  .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04);margin-bottom:14px}
+  .love-ticker{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .pill{background:linear-gradient(90deg,#fff0f6,#fff);padding:8px 12px;border-radius:999px;font-size:13px;color:#b2003a;border:1px solid rgba(178,0,58,0.06)}
+  .small{font-size:13px;color:var(--muted)}
+
+  /* CTA */
+  .cta{display:flex;gap:10px;margin-top:12px}
+  .btn{flex:1;padding:12px 14px;border-radius:10px;border:0;font-weight:600;cursor:pointer}
+  .btn.pink{background:var(--accent);color:white}
+  .btn.ghost{background:transparent;border:1px solid rgba(0,0,0,0.06)}
+
+  /* love letter popup */
+  .popup{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.9);min-width:320px;background:linear-gradient(180deg,#fff,#fff8fb);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.28);display:none;z-index:50}
+  .popup.show{display:block;animation:pop .28s cubic-bezier(.2,.9,.3,1)}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(0.88)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+  /* footer */
+  footer{padding:18px 28px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* sparkle hearts */
+  .confetti{position:absolute;right:18px;top:10px;pointer-events:none}
+  .heart{width:12px;height:12px;background:var(--accent);display:inline-block;border-radius:3px;transform:rotate(45deg);margin:4px;opacity:0.95;box-shadow:0 6px 18px rgba(255,107,129,0.12)}
+  .heart:after,.heart:before{content:"";position:absolute;width:12px;height:12px;background:var(--accent);border-radius:50%}
+  .heart:before{transform:translate(-6px,0)}
+  .heart:after{transform:translate(0,-6px)}
+
+  /* responsive */
+  @media (max-width:880px){
+    .cols{flex-direction:column}
+    .right{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="avatar"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=8c49b0f3f8f3e4c4b7a2b9f7b07d1d1a" alt="Bunny"></div>
+    <div class="headcontent">
+      <h1>Bunny ✨</h1>
+      <p>For the girl who makes chaos feel like home</p>
+      <div class="logoheart">♡ hex & zabir</div>
+    </div>
+    <div class="confetti" aria-hidden>
+      <span class="heart" style="transform:rotate(20deg) translateY(0);"></span>
+      <span class="heart" style="transform:rotate(-10deg) translateY(2px);"></span>
+      <span class="heart" style="transform:rotate(45deg) translateY(-2px);"></span>
+    </div>
+  </header>
+
+  <div class="hero">
+    <p class="quote">“You make quiet nights loud with laughter. — Forever your chaos.”</p>
+  </div>
+
+  <div class="cols">
+    <div class="left">
+      <div class="conv card">
+        <h3 style="margin:0 0 10px 0">Conversation Wall</h3>
+
+        <!-- sample chat bubbles: replace text with your real messages -->
+        <div class="bubble her">
+          hey, are you awake? i made you something.
+          <span class="time">— Bunny · 02:14 AM</span>
+        </div>
+        <div class="bubble you">
+          where? bring it to my kingdom and i’ll decide if you live.
+          <span class="time">— Zabir · 02:15 AM</span>
+        </div>
+
+        <div class="bubble her">
+          stop being a psycho and come overggg 😂
+          <span class="time">— Bunny · 02:16 AM</span>
+        </div>
+        <div class="bubble you">
+          i’ll come, but only if you promise to laugh at my stupid jokes forever.
+          <span class="time">— Zabir · 02:17 AM</span>
+        </div>
+
+        <p class="small" style="margin-top:12px">Tip: Replace these lines with your real messages. Keep them short to keep the layout cute.</p>
+
+        <div class="gallery" style="margin-top:12px">
+          <img src="https://images.unsplash.com/photo-1516685018646-54957f1bcd0c?q=80&w=800&auto=format&fit=crop" alt="">
+          <img src="https://images.unsplash.com/photo-1524253482453-3fed8d2fe12b?q=80&w=800&auto=format&fit=crop" alt="">
+          <img src="https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?q=80&w=800&auto=format&fit=crop" alt="">
+          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop" alt="">
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 8px 0">Secret Giggle Button</h3>
+        <p class="small">Press the button. If she sees this, press it together.</p>
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button class="btn pink" onclick="openLove()">Press for giggle</button>
+          <button class="btn ghost" onclick="copyLine()">Copy your best line</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="right">
+      <div class="card">
+        <h3 style="margin:0 0 8px 0">Why I Love Bunny</h3>
+        <div class="love-ticker" id="reasons">
+          <div class="pill">She steals my hoodie</div>
+          <div class="pill">Laugh like a villain</div>
+          <div class="pill">Football queen</div>
+          <div class="pill">Makes tea like a ritual</div>
+        </div>
+        <p class="small" style="margin-top:10px">Add your reasons below and show her the list — real-time charm.</p>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <input id="reasonInput" placeholder="New reason..." style="flex:1;padding:10px;border-radius:10px;border:1px solid #eee;font-size:14px">
+          <button class="btn pink" onclick="addReason()">Add</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 8px 0">Tiny Gallery</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=400&auto=format&fit=crop" style="width:88px;height:88px;object-fit:cover;border-radius:12px">
+          <img src="https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=400&auto=format&fit=crop" style="width:88px;height:88px;object-fit:cover;border-radius:12px">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400&auto=format&fit=crop" style="width:88px;height:88px;object-fit:cover;border-radius:12px">
+          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=400&auto=format&fit=crop" style="width:88px;height:88px;object-fit:cover;border-radius:12px">
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 8px 0">Little Love Letter</h3>
+        <p class="small">A quick note you can show her whenever you want:</p>
+        <blockquote style="margin:10px 0;padding:12px;background:linear-gradient(90deg,#fff0f6,#fff);border-radius:10px;border-left:3px solid var(--accent)">
+          <strong>To my Bunny</strong><br>
+          You are the calm in my chaos and the spark in my black coffee. Stay mine.
+        </blockquote>
+        <button class="btn pink" onclick="copyLove()">Copy letter</button>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <small>Made with mischief and care · Customize these messages with your own texts for maximum effect.</small>
+  </footer>
+</div>
+
+<!-- popup -->
+<div id="lovePopup" class="popup" role="dialog" aria-hidden="true">
+  <h2 style="margin:0 0 8px;font-family:'Sacramento',cursive;font-size:34px;color:#ff3b6b">For Bunny</h2>
+  <p style="margin:0 0 12px">Remember the time you made me laugh so hard I almost choked? I keep that like a tattoo.</p>
+  <p style="margin:0 0 12px;font-weight:700;color:var(--accent)">— Zabir</p>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn pink" onclick="closeLove()">Close</button>
+    <button class="btn ghost" onclick="downloadLetter()">Download</button>
+  </div>
+</div>
+
+<script>
+  // simple UI helpers
+  function openLove(){
+    document.getElementById('lovePopup').classList.add('show');
+  }
+  function closeLove(){
+    document.getElementById('lovePopup').classList.remove('show');
+  }
+  function addReason(){
+    const v = document.getElementById('reasonInput').value.trim();
+    if(!v) return;
+    const pill = document.createElement('div');
+    pill.className='pill';
+    pill.textContent=v;
+    document.getElementById('reasons').appendChild(pill);
+    document.getElementById('reasonInput').value='';
+  }
+  function copyLine(){
+    const lines=[
+      "You look like trouble and I want to get lost in it.",
+      "If bragging about you was a sport, I’d be world champion.",
+      "Do you even know how much I annoy you? I call it love."
+    ];
+    const chosen = lines[Math.floor(Math.random()*lines.length)];
+    navigator.clipboard?.writeText(chosen).then(()=>alert('Line copied: '+chosen));
+  }
+  function copyLove(){
+    const txt = "To my Bunny\\nYou are the calm in my chaos and the spark in my black coffee. Stay mine. — Zabir";
+    navigator.clipboard?.writeText(txt).then(()=>alert('Love letter copied!'));
+  }
+  function downloadLetter(){
+    const text = "To my Bunny\\n\\nYou are the calm in my chaos and the spark in my black coffee. I keep every laugh like a relic. Always yours.\\n\\n— Zabir";
+    const blob = new Blob([text],{type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download='For_Bunny.txt';
+    document.body.appendChild(a); a.click();
+    a.remove(); URL.revokeObjectURL(url);
+  }
+
+  // cute tiny confetti hearts animation
+  (function floatHearts(){
+    const nodes = document.querySelectorAll('.heart');
+    let i = 0;
+    nodes.forEach((n,idx)=> {
+      const dur = 3000 + Math.random()*3000;
+      n.animate([{transform:'translateY(0) rotate('+ (Math.random()*40-20) +'deg)'},{transform:'translateY(-18px) rotate('+ (Math.random()*40-20) +'deg)'}],{duration:dur,iterations:Infinity,direction:'alternate',easing:'ease-in-out',delay:idx*120});
+    });
+  })();
+</script>
+</body>
+  </html>
